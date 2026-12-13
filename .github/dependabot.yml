@@ -1,11 +1,20 @@
 version: 2
 updates:
-  # JavaScript dependencies (package.json / bun.lock).
-  - package-ecosystem: 'npm'
+  # JavaScript dependencies. Must be 'bun', not 'npm': the npm ecosystem edits
+  # package.json without updating bun.lock, which breaks frozen installs in CI.
+  - package-ecosystem: 'bun'
     directory: '/'
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 5
+    ignore:
+      # The vendored runtime (public/vendor/p5.min.js) and PeoniaAnimation
+      # target p5 1.x.
+      - dependency-name: 'p5'
+        update-types: ['version-update:semver-major']
+      # Github.tsx uses the v2 default export and props.
+      - dependency-name: 'react-activity-calendar'
+        update-types: ['version-update:semver-major']
     groups:
       # Batch low-risk updates into a single PR to cut noise.
       minor-and-patch:
