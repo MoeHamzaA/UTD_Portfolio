@@ -13,14 +13,40 @@ interface Stat {
   label: string;
 }
 
+const MONTHS = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+];
+
+// Parse "Month YYYY" explicitly. `new Date('January 2024')` is not part of the
+// spec and returns Invalid Date in Safari, which zeroed this stat on iPhones.
+function parseMonthYear(value: string): number {
+  const [month, year] = value.trim().toLowerCase().split(/\s+/);
+  const monthIndex = MONTHS.indexOf(month);
+  const yearNumber = Number(year);
+  if (monthIndex === -1 || !Number.isFinite(yearNumber)) return NaN;
+  return new Date(yearNumber, monthIndex, 1).getTime();
+}
+
 // All values are derived from config data so they stay in sync automatically.
 function getStats(): Stat[] {
-  // Years of experience — anchored to the earliest professional start date.
+  // Years of experience — anchored to the earliest professional start date,
+  // rounded to the nearest whole year.
   const earliest = experiences.reduce((min, experience) => {
-    const start = new Date(experience.startDate).getTime();
+    const start = parseMonthYear(experience.startDate);
     return Number.isFinite(start) && start < min ? start : min;
   }, Date.now());
-  const years = Math.floor(
+  const years = Math.round(
     (Date.now() - earliest) / (1000 * 60 * 60 * 24 * 365.25),
   );
 
