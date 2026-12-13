@@ -21,6 +21,13 @@ export const metadata: Metadata = {
   } as Robots,
 };
 
+const careerHighlights = [
+  { value: String(experiences.length), label: 'Industry experiences' },
+  { value: '100+', label: 'Repositories monitored' },
+  { value: '173', label: 'Projects evaluated' },
+  { value: '4.3×', label: 'CI failure classification speedup' },
+];
+
 export default function WorkExperiencePage() {
   return (
     <Container className="py-16">
@@ -31,9 +38,37 @@ export default function WorkExperiencePage() {
             Work Experience
           </h1>
           <p className="text-muted-foreground mx-auto max-w-2xl text-lg">
-            My work experiences across different companies and roles.
+            My professional journey across DevOps, DevSecOps, cloud
+            infrastructure, and platform engineering — building scalable
+            systems, intelligent automation, and secure software delivery
+            solutions.
           </p>
         </div>
+
+        {/* Career Highlights */}
+        <section className="space-y-4">
+          <h2 className="text-secondary text-center text-xs font-semibold tracking-widest uppercase">
+            Career Highlights
+          </h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {careerHighlights.map((highlight) => (
+              <div
+                key={highlight.label}
+                className="tag-inner-shadow border-border flex flex-col items-center justify-center rounded-md border bg-black/[0.02] px-3 py-5 text-center dark:bg-white/[0.03]"
+              >
+                <span className="text-3xl font-bold tabular-nums sm:text-4xl">
+                  {highlight.value}
+                </span>
+                <span className="text-secondary mt-1.5 text-xs sm:text-sm">
+                  {highlight.label}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="text-center text-sm font-semibold">
+            Government of Canada Secret Security Clearance
+          </p>
+        </section>
 
         <Separator />
 

@@ -4,12 +4,12 @@ import { Link } from 'next-view-transitions';
 import Image from 'next/image';
 import React from 'react';
 
-import Skill from '../common/Skill';
 import Github from '../svgs/Github';
 import LinkedIn from '../svgs/LinkedIn';
 import Website from '../svgs/Website';
 import X from '../svgs/X';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import { TechnologyList } from './TechnologyList';
 
 interface ExperienceCardProps {
   experience: Experience;
@@ -122,18 +122,25 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
       {/* Technologies */}
       <div>
         <h4 className="text-md mt-4 mb-2 font-semibold">Technologies</h4>
-        <div className="flex flex-wrap gap-2">
-          {experience.technologies.map((technology, techIndex: number) => (
-            <Skill
-              key={techIndex}
-              name={technology.name}
-              href={technology.href}
+        <TechnologyList technologies={experience.technologies} />
+      </div>
+
+      {/* Highlights */}
+      {experience.highlights && experience.highlights.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {experience.highlights.map((highlight) => (
+            <div
+              key={highlight.label}
+              className="tag-inner-shadow border-border flex flex-col rounded-md border bg-black/[0.02] px-3 py-3 dark:bg-white/[0.03]"
             >
-              {technology.icon}
-            </Skill>
+              <span className="text-2xl font-bold tabular-nums">
+                {highlight.value}
+              </span>
+              <span className="text-secondary text-xs">{highlight.label}</span>
+            </div>
           ))}
         </div>
-      </div>
+      )}
 
       {/* Description */}
       <div className="text-secondary flex flex-col">

@@ -55,9 +55,10 @@ export default function Hero() {
       {/* Image */}
       <Image
         src={avatar}
-        alt="hero"
+        alt={name}
         width={100}
         height={100}
+        priority
         className="size-24 rounded-full bg-blue-300 dark:bg-yellow-300"
       />
 
@@ -67,7 +68,9 @@ export default function Hero() {
           Hi, I&apos;m {name} — <span className="text-secondary">{title}</span>
         </h1>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-base whitespace-pre-wrap text-neutral-500 md:text-lg">
+        {/* Inline flow (not flex) so sentences wrap naturally and punctuation
+            stays attached to the word before it; skill chips are inline-flex. */}
+        <div className="mt-4 text-base leading-9 text-neutral-500 md:text-lg md:leading-10 [&_a]:align-middle">
           {renderDescription()}
         </div>
       </div>

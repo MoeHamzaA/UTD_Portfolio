@@ -54,7 +54,7 @@ export const heroConfig = {
   // Description Configuration
   description: {
     template:
-      'I build reliable CI/CD pipelines, scalable cloud infrastructure, and observability platforms with {skills:0}, {skills:1}, {skills:2}, {skills:3} and {skills:4}. DevOps Engineer at <b>General Dynamics Mission Systems–Canada</b>, incoming DevOps at <b>SOTI</b>.',
+      'I build reliable CI/CD pipelines, scalable cloud infrastructure, and observability platforms with {skills:0}, {skills:1}, {skills:2}, {skills:3} and {skills:4}. DevOps Engineer at <b>SOTI</b>, previously DevSecOps at <b>General Dynamics Mission Systems–Canada</b>.',
   },
 
   // Buttons Configuration

@@ -50,6 +50,7 @@ export default function PeoniaAnimation() {
 
     let instance: p5 | undefined;
     let observer: ResizeObserver | undefined;
+    let visibilityObserver: IntersectionObserver | undefined;
     let themeObserver: MutationObserver | undefined;
     let cancelled = false;
 
@@ -165,7 +166,14 @@ export default function PeoniaAnimation() {
 
           p.setup = function () {
             p.createCanvas(node.offsetWidth, node.offsetHeight);
-            p.pixelDensity(1);
+            // The mobile canvas is small, so render at the screen's real
+            // density (capped at 2x) to keep glyphs sharp on high-DPI phones.
+            // The desktop rail is large enough that 1x looks fine and is cheaper.
+            p.pixelDensity(
+              window.innerWidth < 1280
+                ? Math.min(window.devicePixelRatio || 1, 2)
+                : 1,
+            );
             // Below the xl breakpoint the flower is a faint backdrop; halve
             // the frame rate to go easy on phone batteries.
             if (window.innerWidth < 1280) p.frameRate(30);
@@ -209,7 +217,8 @@ export default function PeoniaAnimation() {
           }
 
           p.draw = function () {
-            const dt = p.deltaTime / 1000;
+            // Clamp so resuming after an offscreen pause doesn't jump phases.
+            const dt = Math.min(p.deltaTime / 1000, 0.1);
             const f = elements[curEl];
 
             p.clear();
@@ -765,9 +774,15 @@ export default function PeoniaAnimation() {
 
           function renderToScreen() {
             const px = buf.pixels;
-            const g = p.max(4, p.round(grid));
-            const asciiG = p.max(g, 6);
             const scaleF = p.min(p.width / BUF_W, p.height / BUF_H) * 0.85;
+            // Grid sizes are tuned for the desktop rail (scale ~0.4). On the
+            // smaller mobile canvas, shrink cells proportionally so the flower
+            // keeps the same number of cells across instead of turning to mush.
+            const cellScale = p.min(1, scaleF / 0.4);
+            // Squared so the coarse "pixel" phase still reads as a flower on
+            // a ~160px phone canvas; desktop (cellScale 1) is unaffected.
+            const g = p.max(2, p.round(grid * cellScale * cellScale));
+            const asciiG = p.max(g, p.round(6 * cellScale));
             const invScale = 1 / scaleF;
             const renderW = BUF_W * scaleF,
               renderH = BUF_H * scaleF;
@@ -842,6 +857,15 @@ export default function PeoniaAnimation() {
 
         instance = new P5(sketch, node);
 
+        // On mobile the flower scrolls out of view with the hero; stop
+        // drawing while it's offscreen instead of burning frames.
+        visibilityObserver = new IntersectionObserver(([entry]) => {
+          if (!instance) return;
+          if (entry.isIntersecting) instance.loop();
+          else instance.noLoop();
+        });
+        visibilityObserver.observe(node);
+
         observer = new ResizeObserver(() => {
           if (instance && node.offsetWidth > 0) {
             instance.resizeCanvas(node.offsetWidth, node.offsetHeight);
@@ -856,6 +880,7 @@ export default function PeoniaAnimation() {
     return () => {
       cancelled = true;
       observer?.disconnect();
+      visibilityObserver?.disconnect();
       themeObserver?.disconnect();
       instance?.remove();
     };

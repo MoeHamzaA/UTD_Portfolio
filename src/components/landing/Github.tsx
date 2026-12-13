@@ -48,7 +48,9 @@ export default function Github() {
   const [totalContributions, setTotalContributions] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
-  const { theme } = useTheme();
+  // resolvedTheme, not theme: with defaultTheme="system", theme is the literal
+  // string 'system', so dark-mode visitors were getting the light calendar.
+  const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     async function fetchData() {
@@ -191,7 +193,7 @@ export default function Github() {
                   blockSize={12}
                   blockMargin={4}
                   fontSize={githubConfig.fontSize}
-                  colorScheme={theme === 'dark' ? 'dark' : 'light'}
+                  colorScheme={resolvedTheme === 'dark' ? 'dark' : 'light'}
                   maxLevel={githubConfig.maxLevel}
                   hideTotalCount={true}
                   hideColorLegend={false}
